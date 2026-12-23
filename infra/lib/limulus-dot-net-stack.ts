@@ -2,7 +2,6 @@ import * as cdk from 'aws-cdk-lib'
 import * as certificatemanager from 'aws-cdk-lib/aws-certificatemanager'
 import * as cloudfront from 'aws-cdk-lib/aws-cloudfront'
 import * as origins from 'aws-cdk-lib/aws-cloudfront-origins'
-import * as iam from 'aws-cdk-lib/aws-iam'
 import * as route53 from 'aws-cdk-lib/aws-route53'
 import * as s3 from 'aws-cdk-lib/aws-s3'
 import * as s3n from 'aws-cdk-lib/aws-s3-notifications'
@@ -11,6 +10,22 @@ import { NagSuppressions } from 'cdk-nag'
 import { Construct } from 'constructs'
 
 const DOMAIN_NAMES = ['limulus.net', 'www.limulus.net']
+
+/**
+ * Keeps a bucket and its objects when the stack is deleted. The bucket was created with
+ * `autoDeleteObjects`, whose custom resource empties the bucket when it is deleted, so that
+ * is retained too: neither deleting the stack nor taking `autoDeleteObjects` away in a later
+ * deploy then runs it.
+ */
+function retainBucket(bucket: s3.Bucket): void {
+  const autoDelete = bucket.node.findChild('AutoDeleteObjectsCustomResource')
+  // Overrides, because CDK refuses to combine `autoDeleteObjects` with another policy
+  for (const construct of [bucket, autoDelete]) {
+    const resource = construct.node.defaultChild as cdk.CfnResource
+    resource.addOverride('DeletionPolicy', 'Retain')
+    resource.addOverride('UpdateReplacePolicy', 'Retain')
+  }
+}
 
 export class LimulusDotNetStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props?: cdk.StackProps) {
@@ -29,10 +44,18 @@ export class LimulusDotNetStack extends cdk.Stack {
     const staticSiteBucket = new s3.Bucket(this, 'StaticSiteBucket', {
       bucketName: undefined, // Let CDK generate the name
       encryption: s3.BucketEncryption.S3_MANAGED,
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
       enforceSSL: true,
       objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_ENFORCED,
+      versioned: true,
+      lifecycleRules: [
+        {
+          id: 'ExpireOldVersions',
+          noncurrentVersionExpiration: cdk.Duration.days(30),
+        },
+      ],
     })
 
     NagSuppressions.addResourceSuppressions(staticSiteBucket, [
@@ -46,6 +69,7 @@ export class LimulusDotNetStack extends cdk.Stack {
     const cloudFrontLogsBucket = new s3.Bucket(this, 'CloudFrontDistributionLogsBucket', {
       bucketName: undefined, // Let CDK generate the name
       encryption: s3.BucketEncryption.S3_MANAGED,
+      blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
       removalPolicy: cdk.RemovalPolicy.DESTROY,
       autoDeleteObjects: true,
       enforceSSL: true,
@@ -70,6 +94,9 @@ export class LimulusDotNetStack extends cdk.Stack {
         reason: 'Overkill for static site',
       },
     ])
+
+    retainBucket(staticSiteBucket)
+    retainBucket(cloudFrontLogsBucket)
 
     // SQS Queues for log processing
     const logProcessingDeadLetterQueue = new sqs.Queue(
@@ -100,24 +127,34 @@ export class LimulusDotNetStack extends cdk.Stack {
       { prefix: 'limulus-dot-net/' }
     )
 
-    // Suppress CDK Nag warnings for auto-generated S3 notification Lambda
-    // This Lambda is created automatically by CDK for S3->SQS notifications
-    NagSuppressions.addStackSuppressions(this, [
-      {
-        id: 'AwsSolutions-IAM4',
-        reason:
-          'AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler',
-        appliesTo: [
-          'Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole',
-        ],
-      },
-      {
-        id: 'AwsSolutions-IAM5',
-        reason:
-          'Wildcard permissions are required for auto-generated S3 notification handler to access CloudWatch logs',
-        appliesTo: ['Resource::*'],
-      },
-    ])
+    // Suppress CDK Nag warnings for the Lambda that CDK generates for S3->SQS notifications,
+    // and for nothing else in the stack
+    const notificationsHandler = this.node.children.find((child) =>
+      child.node.id.startsWith('BucketNotificationsHandler')
+    )
+    if (!notificationsHandler) {
+      throw new Error('CDK did not create the bucket notifications handler')
+    }
+    NagSuppressions.addResourceSuppressions(
+      notificationsHandler,
+      [
+        {
+          id: 'AwsSolutions-IAM4',
+          reason:
+            'AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler',
+          appliesTo: [
+            'Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole',
+          ],
+        },
+        {
+          id: 'AwsSolutions-IAM5',
+          reason:
+            'CDK grants the auto-generated S3 notification handler s3:PutBucketNotification on every bucket',
+          appliesTo: ['Resource::*'],
+        },
+      ],
+      true
+    )
 
     // CloudFront Cache Policies
     const defaultCachePolicy = new cloudfront.CachePolicy(
@@ -155,12 +192,30 @@ export class LimulusDotNetStack extends cdk.Stack {
     )
 
     // CloudFront Response Headers Policies
+    const securityHeadersBehavior: cloudfront.ResponseSecurityHeadersBehavior = {
+      // Without includeSubdomains, which would bind every other limulus.net host too
+      strictTransportSecurity: {
+        accessControlMaxAge: cdk.Duration.days(365),
+        override: true,
+      },
+      contentTypeOptions: { override: true },
+      referrerPolicy: {
+        referrerPolicy: cloudfront.HeadersReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN,
+        override: true,
+      },
+      contentSecurityPolicy: {
+        contentSecurityPolicy: "frame-ancestors 'none'",
+        override: true,
+      },
+    }
+
     const responseHeadersPolicy = new cloudfront.ResponseHeadersPolicy(
       this,
       'CloudFrontResponseHeadersPolicy',
       {
         responseHeadersPolicyName: 'limulus-dot-net-response-headers-main',
         comment: 'Add headers to allow fine grained timers in JS runtime',
+        securityHeadersBehavior,
         customHeadersBehavior: {
           customHeaders: [
             { header: 'Cross-Origin-Opener-Policy', value: 'same-origin', override: false },
@@ -180,6 +235,7 @@ export class LimulusDotNetStack extends cdk.Stack {
       {
         responseHeadersPolicyName: 'limulus-dot-net-immutable-response-headers-main',
         comment: 'Add headers to cache resources forever',
+        securityHeadersBehavior,
         customHeadersBehavior: {
           customHeaders: [
             {
@@ -217,7 +273,24 @@ export class LimulusDotNetStack extends cdk.Stack {
       }
     )
 
-    // CloudFront Distribution (moved up to reference in bucket policy)
+    // Mastodon's webfinger answer depends on the query string and the Accept header; the
+    // visitor's cookies for limulus.net are none of its business
+    const webfingerOriginRequestPolicy = new cloudfront.OriginRequestPolicy(
+      this,
+      'WebfingerOriginRequestPolicy',
+      {
+        originRequestPolicyName: 'limulus-dot-net-webfinger-main',
+        comment: 'Forward only what webfinger needs',
+        queryStringBehavior: cloudfront.OriginRequestQueryStringBehavior.all(),
+        headerBehavior: cloudfront.OriginRequestHeaderBehavior.allowList(
+          'Accept',
+          'Origin'
+        ),
+        cookieBehavior: cloudfront.OriginRequestCookieBehavior.none(),
+      }
+    )
+
+    // CloudFront Distribution
     const distribution = new cloudfront.Distribution(this, 'CloudFrontDistribution', {
       comment: 'limulus-dot-net main',
       defaultRootObject: 'index.html',
@@ -256,7 +329,7 @@ export class LimulusDotNetStack extends cdk.Stack {
             httpPort: 80,
           }),
           cachePolicy: cloudfront.CachePolicy.CACHING_DISABLED,
-          originRequestPolicy: cloudfront.OriginRequestPolicy.ALL_VIEWER_EXCEPT_HOST_HEADER,
+          originRequestPolicy: webfingerOriginRequestPolicy,
           viewerProtocolPolicy: cloudfront.ViewerProtocolPolicy.REDIRECT_TO_HTTPS,
           compress: true,
         },
@@ -316,22 +389,6 @@ export class LimulusDotNetStack extends cdk.Stack {
         },
       ],
     })
-
-    // Grant CloudFront access to the S3 bucket via bucket policy
-    staticSiteBucket.addToResourcePolicy(
-      new iam.PolicyStatement({
-        sid: 'AllowCloudFrontServicePrincipalReadOnly',
-        effect: iam.Effect.ALLOW,
-        principals: [new iam.ServicePrincipal('cloudfront.amazonaws.com')],
-        actions: ['s3:GetObject'],
-        resources: [`${staticSiteBucket.bucketArn}/*`],
-        conditions: {
-          StringEquals: {
-            'AWS:SourceArn': distribution.distributionArn,
-          },
-        },
-      })
-    )
 
     // Suppress CDK Nag warnings for CloudFront - WAF and Geo restrictions not needed for static site
     NagSuppressions.addResourceSuppressions(distribution, [
