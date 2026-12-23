@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { exifNumbers } from './exif-numbers.ts'
+import { exifNumbers, fNumberText } from './exif-numbers.ts'
 
 describe('exifNumbers', () => {
   const alias = 'split'
@@ -49,5 +49,13 @@ describe('exifNumbers', () => {
     expect(() =>
       exifNumbers({ alias, sourceExposureTimesOfCompositeImage: '0; 15' })
     ).toThrow('split has no number for compositeExposureSeconds: NaN')
+  })
+})
+
+describe('fNumberText', () => {
+  it('should keep every decimal, as the photos already in the database have them', () => {
+    expect(fNumberText([178, 100])).toBe('f/1.78')
+    expect(fNumberText([1244236, 699009])).toBe('f/1.7799999713880652')
+    expect(fNumberText([8, 1])).toBe('f/8')
   })
 })
