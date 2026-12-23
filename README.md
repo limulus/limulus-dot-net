@@ -52,9 +52,7 @@ environment or a `.env` file here. The build runs [Lemmon], installed from npm;
 
 ### Development
 
-The `main` branch is automatically deployed to `limulus.net`. Non-content changes that
-require testing should be done on a branch. Branches will be deployed to
-`${branch}.limulus.net`.
+The `main` branch is automatically deployed to `limulus.net`. No other branch is deployed.
 
 ### Keeping Work-In-Progress Private
 
@@ -76,7 +74,7 @@ git push -u private my-feature
 ```
 
 > [!TIP]
-> Branches on the private repo do not trigger CI and are not deployed to subdomains.
+> Pushing a branch other than `main` does not trigger CI.
 
 When you’re done and ready to publish the changes in a branch, just merge it to `main`.
 
@@ -93,7 +91,7 @@ is located in the `/infra` directory and includes:
 - **SQS Queue**: CloudFront log processing
 
 **Deployment**: Infrastructure is automatically deployed via GitHub Actions when changes are
-pushed to any branch. This is the primary and recommended way to deploy long-lived stacks.
+pushed to `main`. This is the primary and recommended way to deploy.
 
 For local development and testing:
 

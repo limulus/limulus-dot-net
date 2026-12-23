@@ -2,7 +2,8 @@ name: Continuous Delivery
 
 # Only main deploys. Every job that runs code from npm has a read-only token and no way to
 # reach AWS, and every job that can reach AWS or push to the repo runs no code from npm
-# except the CDK CLI. Keep the two apart when adding a step.
+# except the CDK CLI. Keep the two apart when adding a step. This keeps the credentials from
+# npm code, but not its influence: it still builds the template and the site they deploy.
 on:
   push:
     branches:
@@ -10,12 +11,9 @@ on:
 
 permissions: {}
 
-concurrency:
-  group: deploy-main
-  cancel-in-progress: false
-
 env:
   AWS_ACCOUNT_ID: '865116139480'
+  # Synthesis reads this too: without it the CDK CLI falls back to us-east-1
   AWS_REGION: us-west-2
   STACK_NAME: limulus-dot-net-main
 
@@ -42,7 +40,6 @@ jobs:
       - run: npx cdk synth --quiet
         env:
           CDK_DEFAULT_ACCOUNT: ${{ env.AWS_ACCOUNT_ID }}
-          CDK_DEFAULT_REGION: ${{ env.AWS_REGION }}
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: cdk-out
@@ -95,7 +92,7 @@ jobs:
           path: www/_data
       - name: Commit updated revision history
         run: |
-          jq empty www/_data/revisions.json
+          jq -e 'type == "object"' www/_data/revisions.json > /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add www/_data/revisions.json
@@ -108,6 +105,9 @@ jobs:
     needs: synth
     runs-on: ubuntu-latest
     name: deploy infrastructure
+    concurrency:
+      group: deploy-infrastructure
+      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
@@ -120,7 +120,9 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: 24
-          cache: 'npm'
+          # No npm cache: the jobs that run npm code write it, and restoring it here could
+          # overwrite any file on this runner
+          package-manager-cache: false
           registry-url: 'https://registry.npmjs.org'
       - run: npm ci --ignore-scripts
         env:
@@ -129,6 +131,18 @@ jobs:
         with:
           name: cdk-out
           path: dist/infra/cdk.out
+      # The CLI runs any command that an asset manifest names, so allow only plain files
+      - name: Refuse a saved template that runs commands
+        working-directory: dist/infra/cdk.out
+        run: |
+          jq -e --arg file "$STACK_NAME.assets.json" '
+            [.artifacts[] | select(.type == "cdk:asset-manifest") | .properties.file] == [$file]
+            and ([.artifacts[] | select(.type == "cdk:cloud-assembly")] | length == 0)
+          ' manifest.json
+          jq -e '
+            ((.dockerImages // {}) | length == 0)
+            and ([.files[].source | has("executable")] | any | not)
+          ' "$STACK_NAME.assets.json"
       - uses: aws-actions/configure-aws-credentials@61815dcd50bd041e203e49132bacad1fd04d2708 # v5.1.1
         with:
           role-to-assume: arn:aws:iam::${{ env.AWS_ACCOUNT_ID }}:role/github-actions-limulus-dot-net-cf
@@ -156,6 +170,9 @@ jobs:
       - record-revisions
     name: deploy website
     runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-website
+      cancel-in-progress: false
     permissions:
       id-token: write
     env:
