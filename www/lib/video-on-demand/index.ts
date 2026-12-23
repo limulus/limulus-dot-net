@@ -85,7 +85,10 @@ export class VideoOnDemand extends HTMLElement {
   constructor() {
     super()
     this.attachShadow({ mode: 'open' })
-    this.shadowRoot!.appendChild(template.content.cloneNode(true))
+    // Not `cloneNode`, which creates the video in the template's inert document: Safari 27
+    // then plays its sound but draws a black picture.
+    // https://bugs.webkit.org/show_bug.cgi?id=323213
+    this.shadowRoot!.appendChild(document.importNode(template.content, true))
     this.#videoEl = this.shadowRoot!.querySelector<HTMLVideoElement>('video')!
     this.#hls = createHlsAndBindEvents(this, this.#videoEl)
   }
