@@ -731,6 +731,11 @@ def sort_filter_rules(json_obj):
                 },
               ],
             },
+            {
+              "ExpirationInDays": 90,
+              "Id": "ExpireLogs",
+              "Status": "Enabled",
+            },
           ],
         },
         "OwnershipControls": {
@@ -2332,6 +2337,11 @@ def sort_filter_rules(json_obj):
                   "TransitionInDays": 30,
                 },
               ],
+            },
+            {
+              "ExpirationInDays": 90,
+              "Id": "ExpireLogs",
+              "Status": "Enabled",
             },
           ],
         },

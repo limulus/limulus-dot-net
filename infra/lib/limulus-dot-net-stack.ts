@@ -108,6 +108,12 @@ export class LimulusDotNetStack extends cdk.Stack {
             },
           ],
         },
+        {
+          // The logs hold visitors' IP addresses
+          id: 'ExpireLogs',
+          enabled: true,
+          expiration: cdk.Duration.days(90),
+        },
       ],
       objectOwnership: s3.ObjectOwnership.BUCKET_OWNER_PREFERRED,
     })
