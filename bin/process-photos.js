@@ -154,7 +154,7 @@ async function processFile(file) {
     focalLength: meta.exif.FocalLength?.description,
     exposureTime: meta.exif.ExposureTime?.description,
     fNumber: meta.exif.FNumber?.description,
-    iso: meta.exif.ISOSpeedRatings?.description,
+    iso: meta.exif.ISOSpeedRatings?.value,
     flash: meta.exif.Flash?.description,
     exposureMode: meta.exif.ExposureMode?.description,
     whiteBalance: meta.exif.WhiteBalance?.description,
