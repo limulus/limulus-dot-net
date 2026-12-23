@@ -1,0 +1,8 @@
+{
+  "app": "node app.ts",
+  "output": "../../dist/infra/sign-in.out",
+  "context": {
+    "@aws-cdk/core:target-partitions": ["aws"],
+    "cli-telemetry": false
+  }
+}

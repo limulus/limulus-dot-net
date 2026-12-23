@@ -49,6 +49,8 @@
 - `/infra`: AWS CDK infrastructure code
 - `/infra/lib`: CDK stack definitions
 - `/infra/functions`: CloudFront Functions (JS)
+- `/infra/sign-in`: The CDK app for the Cognito sign-in at `id.limulus.net`, deployed by hand
+  (its `README.md` says how), never by CD
 - `/infra/test`: Infrastructure tests
 
 ## Setup
