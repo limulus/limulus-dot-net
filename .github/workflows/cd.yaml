@@ -11,11 +11,11 @@ on:
 
 permissions: {}
 
-# One run at a time, each in turn, so that an older push cannot finish last and stay live,
-# and every push records its own revisions
+# One run at a time, so that an older push cannot finish last and stay live. A push made
+# meanwhile waits, replacing any that already waited, and records the revisions of both.
 concurrency:
   group: deploy
-  queue: max
+  cancel-in-progress: false
 
 env:
   AWS_ACCOUNT_ID: '865116139480'
