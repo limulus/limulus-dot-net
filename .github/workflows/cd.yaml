@@ -11,6 +11,12 @@ on:
 
 permissions: {}
 
+# One run at a time, each in turn, so that an older push cannot finish last and stay live,
+# and every push records its own revisions
+concurrency:
+  group: deploy
+  queue: max
+
 env:
   AWS_ACCOUNT_ID: '865116139480'
   # Synthesis reads this too: without it the CDK CLI falls back to us-east-1
@@ -92,7 +98,7 @@ jobs:
           path: www/_data
       - name: Commit updated revision history
         run: |
-          jq -e 'type == "object"' www/_data/revisions.json > /dev/null
+          jq -es 'length == 1 and (.[0] | type == "object")' www/_data/revisions.json > /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add www/_data/revisions.json
@@ -105,9 +111,6 @@ jobs:
     needs: synth
     runs-on: ubuntu-latest
     name: deploy infrastructure
-    concurrency:
-      group: deploy-infrastructure
-      cancel-in-progress: false
     permissions:
       contents: read
       id-token: write
@@ -131,7 +134,8 @@ jobs:
         with:
           name: cdk-out
           path: dist/infra/cdk.out
-      # The CLI runs any command that an asset manifest names, so allow only plain files
+      # The CLI runs any command that an asset manifest names, so allow only plain files.
+      # CDK_DOCKER below covers the images that a stack's metadata can ask it to build
       - name: Refuse a saved template that runs commands
         working-directory: dist/infra/cdk.out
         run: |
@@ -160,6 +164,7 @@ jobs:
           bucket="$(jq -er --arg stack "$STACK_NAME" '.[$stack].StaticSiteBucketName' cdk-outputs.json)"
           echo "StaticSiteBucketName=$bucket" >> "$GITHUB_OUTPUT"
         env:
+          CDK_DOCKER: 'false'
           LIMULUS_DOT_NET_ZONE_ID: ${{ secrets.LIMULUS_DOT_NET_ZONE_ID }}
           LIMULUS_DOT_NET_CERTIFICATE_ARN: ${{ secrets.LIMULUS_DOT_NET_CERTIFICATE_ARN }}
 
@@ -170,9 +175,6 @@ jobs:
       - record-revisions
     name: deploy website
     runs-on: ubuntu-latest
-    concurrency:
-      group: deploy-website
-      cancel-in-progress: false
     permissions:
       id-token: write
     env:
