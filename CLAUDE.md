@@ -19,6 +19,9 @@
 
 - Synthesize CDK template: `npm run cdkc`
 - Diff infrastructure: `npx cdk diff`
+- Only `main` deploys. The hosted zone ID and the certificate ARN are stack parameters, which
+  CD passes from the repository's secrets; `npx cdk deploy` from a laptop keeps the values
+  of the last deploy
 - Test CloudFront function in CloudFront: `npm run test:integration`
 
 ## Code Style Guidelines

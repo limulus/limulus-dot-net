@@ -12,16 +12,40 @@ import { Construct } from 'constructs'
 
 export interface LimulusDotNetStackProps extends cdk.StackProps {
   branchName: string
-  zoneId: string
-  certificateArn: string
+}
+
+/**
+ * The hostname of a branch's preview. The prefix keeps a branch from claiming the name of a
+ * real service, such as `id` or `mastodon`.
+ */
+export function previewDomainName(branchName: string): string {
+  const label = `preview-${branchName}`
+  if (!/^[a-z0-9-]*[a-z0-9]$/.test(label) || label.length > 63) {
+    throw new Error(
+      `Branch name "${branchName}" cannot be a preview hostname: use only lowercase letters, digits and hyphens`
+    )
+  }
+  return `${label}.limulus.net`
 }
 
 export class LimulusDotNetStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: LimulusDotNetStackProps) {
     super(scope, id, props)
 
-    const { branchName, zoneId, certificateArn } = props
+    const { branchName } = props
     const isMainBranch = branchName === 'main'
+    const domainNames = isMainBranch
+      ? ['limulus.net', 'www.limulus.net']
+      : [previewDomainName(branchName)]
+
+    // Parameters rather than values in the template, because CD uploads the template as an
+    // artifact, which anyone can download from a public repo
+    const zoneId = new cdk.CfnParameter(this, 'HostedZoneId', {
+      description: 'The Route 53 hosted zone ID for limulus.net',
+    }).valueAsString
+    const certificateArn = new cdk.CfnParameter(this, 'CertificateArn', {
+      description: 'The ARN of the us-east-1 certificate for limulus.net, www and *',
+    }).valueAsString
 
     // S3 Bucket for static site content
     const staticSiteBucket = new s3.Bucket(this, 'StaticSiteBucket', {
@@ -219,9 +243,7 @@ export class LimulusDotNetStack extends cdk.Stack {
     const distribution = new cloudfront.Distribution(this, 'CloudFrontDistribution', {
       comment: `limulus-dot-net ${branchName}`,
       defaultRootObject: 'index.html',
-      domainNames: isMainBranch
-        ? ['limulus.net', 'www.limulus.net']
-        : [`${branchName}.limulus.net`],
+      domainNames,
       certificate: certificatemanager.Certificate.fromCertificateArn(
         this,
         'Certificate',
@@ -348,59 +370,16 @@ export class LimulusDotNetStack extends cdk.Stack {
 
     // Route53 DNS Records - using CfnRecordSetGroup to match original CloudFormation template
 
-    const recordSets = isMainBranch
-      ? [
-          {
-            name: 'limulus.net',
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2', // CloudFront hosted zone ID
-            },
-          },
-          {
-            name: 'limulus.net',
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: 'www.limulus.net',
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: 'www.limulus.net',
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-        ]
-      : [
-          {
-            name: `${branchName}.limulus.net`,
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: `${branchName}.limulus.net`,
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-        ]
+    const recordSets = domainNames.flatMap((name) =>
+      ['A', 'AAAA'].map((type) => ({
+        name,
+        type,
+        aliasTarget: {
+          dnsName: distribution.distributionDomainName,
+          hostedZoneId: 'Z2FDTNDATAQYW2', // CloudFront hosted zone ID
+        },
+      }))
+    )
 
     new route53.CfnRecordSetGroup(this, 'Route53RecordSetGroup', {
       hostedZoneId: zoneId,

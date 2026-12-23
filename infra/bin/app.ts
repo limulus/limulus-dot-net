@@ -11,21 +11,6 @@ export function createApp(context?: Record<string, any>): cdk.App {
 
   const branchName =
     app.node.tryGetContext('branchName') || process.env.BRANCH_NAME || 'main'
-  const zoneId = app.node.tryGetContext('zoneId') || process.env.LIMULUS_DOT_NET_ZONE_ID
-  const certificateArn =
-    app.node.tryGetContext('certificateArn') || process.env.LIMULUS_DOT_NET_CERTIFICATE_ARN
-
-  if (!zoneId) {
-    throw new Error(
-      'Zone ID must be provided via context (zoneId) or environment variable (LIMULUS_DOT_NET_ZONE_ID)'
-    )
-  }
-
-  if (!certificateArn) {
-    throw new Error(
-      'Certificate ARN must be provided via context (certificateArn) or environment variable (LIMULUS_DOT_NET_CERTIFICATE_ARN)'
-    )
-  }
 
   const stack = new LimulusDotNetStack(app, `limulus-dot-net-${branchName}`, {
     env: {
@@ -33,8 +18,6 @@ export function createApp(context?: Record<string, any>): cdk.App {
       region: process.env.CDK_DEFAULT_REGION,
     },
     branchName,
-    zoneId,
-    certificateArn,
   })
 
   // Apply logical ID mapping only for main branch to preserve existing CloudFormation resources

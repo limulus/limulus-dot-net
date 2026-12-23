@@ -187,6 +187,14 @@ exports[`LimulusDotNetStack > feature branch creates expected resources 1`] = `
       "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
       "Type": "AWS::SSM::Parameter::Value<String>",
     },
+    "CertificateArn": {
+      "Description": "The ARN of the us-east-1 certificate for limulus.net, www and *",
+      "Type": "String",
+    },
+    "HostedZoneId": {
+      "Description": "The Route 53 hosted zone ID for limulus.net",
+      "Type": "String",
+    },
   },
   "Resources": {
     "BucketNotificationsHandler050a0587b7544547bf325f094a3db8347ECC3691": {
@@ -390,7 +398,7 @@ def sort_filter_rules(json_obj):
       "Properties": {
         "DistributionConfig": {
           "Aliases": [
-            "cdk.limulus.net",
+            "preview-cdk.limulus.net",
           ],
           "CacheBehaviors": [
             {
@@ -587,7 +595,9 @@ def sort_filter_rules(json_obj):
           ],
           "PriceClass": "PriceClass_All",
           "ViewerCertificate": {
-            "AcmCertificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id",
+            "AcmCertificateArn": {
+              "Ref": "CertificateArn",
+            },
             "MinimumProtocolVersion": "TLSv1.2_2021",
             "SslSupportMethod": "sni-only",
           },
@@ -1202,7 +1212,9 @@ try {
     },
     "Route53RecordSetGroup": {
       "Properties": {
-        "HostedZoneId": "Z123456789ABCDEFGH",
+        "HostedZoneId": {
+          "Ref": "HostedZoneId",
+        },
         "RecordSets": [
           {
             "AliasTarget": {
@@ -1214,7 +1226,7 @@ try {
               },
               "HostedZoneId": "Z2FDTNDATAQYW2",
             },
-            "Name": "cdk.limulus.net",
+            "Name": "preview-cdk.limulus.net",
             "Type": "A",
           },
           {
@@ -1227,7 +1239,7 @@ try {
               },
               "HostedZoneId": "Z2FDTNDATAQYW2",
             },
-            "Name": "cdk.limulus.net",
+            "Name": "preview-cdk.limulus.net",
             "Type": "AAAA",
           },
         ],
@@ -1697,11 +1709,21 @@ exports[`LimulusDotNetStack > main branch creates expected resources 1`] = `
       "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]",
       "Type": "AWS::SSM::Parameter::Value<String>",
     },
+    "CertificateArn": {
+      "Description": "The ARN of the us-east-1 certificate for limulus.net, www and *",
+      "Type": "String",
+    },
+    "HostedZoneId": {
+      "Description": "The Route 53 hosted zone ID for limulus.net",
+      "Type": "String",
+    },
   },
   "Resources": {
     "AtprotoHandleRecord": {
       "Properties": {
-        "HostedZoneId": "Z123456789ABCDEFGH",
+        "HostedZoneId": {
+          "Ref": "HostedZoneId",
+        },
         "Name": "_atproto.limulus.net",
         "ResourceRecords": [
           ""did=did:plc:m26xajbedax5paqvfewsqona"",
@@ -2110,7 +2132,9 @@ def sort_filter_rules(json_obj):
           ],
           "PriceClass": "PriceClass_All",
           "ViewerCertificate": {
-            "AcmCertificateArn": "arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id",
+            "AcmCertificateArn": {
+              "Ref": "CertificateArn",
+            },
             "MinimumProtocolVersion": "TLSv1.2_2021",
             "SslSupportMethod": "sni-only",
           },
@@ -2725,7 +2749,9 @@ try {
     },
     "Route53RecordSetGroup": {
       "Properties": {
-        "HostedZoneId": "Z123456789ABCDEFGH",
+        "HostedZoneId": {
+          "Ref": "HostedZoneId",
+        },
         "RecordSets": [
           {
             "AliasTarget": {

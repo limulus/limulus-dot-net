@@ -5,15 +5,9 @@ import { describe, test, expect } from 'vitest'
 import { LimulusDotNetStack } from '../lib/limulus-dot-net-stack.ts'
 
 describe('LimulusDotNetStack', () => {
-  const defaultProps = {
-    zoneId: 'Z123456789ABCDEFGH',
-    certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id',
-  }
-
   test('main branch creates expected resources', () => {
     const app = new cdk.App()
     const stack = new LimulusDotNetStack(app, 'TestStack', {
-      ...defaultProps,
       branchName: 'main',
     })
 
@@ -24,7 +18,6 @@ describe('LimulusDotNetStack', () => {
   test('feature branch creates expected resources', () => {
     const app = new cdk.App()
     const stack = new LimulusDotNetStack(app, 'TestStack', {
-      ...defaultProps,
       branchName: 'cdk',
     })
 
@@ -32,10 +25,18 @@ describe('LimulusDotNetStack', () => {
     expect(template.toJSON()).toMatchSnapshot()
   })
 
+  test('the zone ID and certificate ARN are parameters, not template values', () => {
+    const app = new cdk.App()
+    const stack = new LimulusDotNetStack(app, 'TestStack', { branchName: 'main' })
+
+    const template = Template.fromStack(stack)
+    template.hasParameter('HostedZoneId', { Type: 'String' })
+    template.hasParameter('CertificateArn', { Type: 'String' })
+  })
+
   test('stack has required outputs', () => {
     const app = new cdk.App()
     const stack = new LimulusDotNetStack(app, 'TestStack', {
-      ...defaultProps,
       branchName: 'test',
     })
 

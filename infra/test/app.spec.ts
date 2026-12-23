@@ -1,39 +1,15 @@
 import { LogicalIdMapper } from '@matthewbonig/cdk-logical-id-mapper'
 import * as cdk from 'aws-cdk-lib'
 import { Template } from 'aws-cdk-lib/assertions'
-import { describe, test, expect, beforeEach, afterEach } from 'vitest'
+import { describe, test, expect } from 'vitest'
 
 import { createApp } from '../bin/app.ts'
 
 describe('App deployment logic', () => {
-  // Store original environment variables
-  let originalEnv: Record<string, string | undefined>
-
-  beforeEach(() => {
-    originalEnv = { ...process.env }
-    // Set required environment variables for tests
-    process.env.LIMULUS_DOT_NET_ZONE_ID = 'Z123456789ABCDEFGH'
-    process.env.LIMULUS_DOT_NET_CERTIFICATE_ARN =
-      'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id'
-  })
-
-  afterEach(() => {
-    // Restore original environment variables
-    Object.keys(process.env).forEach((key) => {
-      if (originalEnv[key] === undefined) {
-        delete process.env[key]
-      } else {
-        process.env[key] = originalEnv[key]
-      }
-    })
-  })
-
   describe('Logical ID mapping', () => {
     test('main branch applies logical ID mapping for production resources', () => {
       const app = createApp({
         branchName: 'main',
-        zoneId: 'Z123456789ABCDEFGH',
-        certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id',
       })
 
       // The app should automatically apply logical ID mapping for main branch
@@ -62,8 +38,6 @@ describe('App deployment logic', () => {
     test('feature branch does NOT apply logical ID mapping', () => {
       const app = createApp({
         branchName: 'feature',
-        zoneId: 'Z123456789ABCDEFGH',
-        certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id',
       })
 
       const stack = app.node.findChild('limulus-dot-net-feature') as cdk.Stack
@@ -88,8 +62,6 @@ describe('App deployment logic', () => {
     test('main branch creates production domain configuration', () => {
       const app = createApp({
         branchName: 'main',
-        zoneId: 'Z123456789ABCDEFGH',
-        certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id',
       })
 
       const stack = app.node.findChild('limulus-dot-net-main') as cdk.Stack
@@ -135,8 +107,6 @@ describe('App deployment logic', () => {
     test('feature branch creates branch-specific domain configuration', () => {
       const app = createApp({
         branchName: 'feature',
-        zoneId: 'Z123456789ABCDEFGH',
-        certificateArn: 'arn:aws:acm:us-east-1:123456789012:certificate/test-cert-id',
       })
 
       const stack = app.node.findChild('limulus-dot-net-feature') as cdk.Stack
@@ -145,7 +115,7 @@ describe('App deployment logic', () => {
       // Check CloudFront distribution has feature branch domain
       template.hasResourceProperties('AWS::CloudFront::Distribution', {
         DistributionConfig: {
-          Aliases: ['feature.limulus.net'],
+          Aliases: ['preview-feature.limulus.net'],
         },
       })
 
@@ -153,11 +123,11 @@ describe('App deployment logic', () => {
       template.hasResourceProperties('AWS::Route53::RecordSetGroup', {
         RecordSets: [
           {
-            Name: 'feature.limulus.net',
+            Name: 'preview-feature.limulus.net',
             Type: 'A',
           },
           {
-            Name: 'feature.limulus.net',
+            Name: 'preview-feature.limulus.net',
             Type: 'AAAA',
           },
         ],
@@ -166,5 +136,24 @@ describe('App deployment logic', () => {
       // Branch deploys share the zone, so they must not claim the handle
       template.resourceCountIs('AWS::Route53::RecordSet', 0)
     })
+
+    test('a branch cannot claim the hostname of a service', () => {
+      const app = createApp({ branchName: 'id' })
+      const template = Template.fromStack(
+        app.node.findChild('limulus-dot-net-id') as cdk.Stack
+      )
+      template.hasResourceProperties('AWS::CloudFront::Distribution', {
+        DistributionConfig: { Aliases: ['preview-id.limulus.net'] },
+      })
+    })
+
+    test.each(['a.b', 'Feature', 'under_score', 'trailing-', 'x'.repeat(60)])(
+      'refuses the branch name %s',
+      (branchName) => {
+        expect(() => createApp({ branchName })).toThrow(
+          /cannot be a preview hostname|Stack name must match/
+        )
+      }
+    )
   })
 })

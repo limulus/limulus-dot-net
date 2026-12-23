@@ -12,8 +12,6 @@ cd "$(dirname "$0")/../.."
 # Run CDK synthesis with test context
 npx cdk synth \
   --quiet \
-  --context branchName=test \
-  --context zoneId=Z123 \
-  --context certificateArn=arn:aws:acm:us-east-1:123:certificate/test
+  --context branchName=test
 
 echo "✅ CDK synthesis completed successfully"
