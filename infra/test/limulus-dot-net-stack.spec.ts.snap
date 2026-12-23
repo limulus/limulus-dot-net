@@ -138,26 +138,6 @@ exports[`LimulusDotNetStack > creates expected resources 1`] = `
       },
     },
   },
-  "Metadata": {
-    "cdk_nag": {
-      "rules_to_suppress": [
-        {
-          "applies_to": [
-            "Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
-          ],
-          "id": "AwsSolutions-IAM4",
-          "reason": "AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler",
-        },
-        {
-          "applies_to": [
-            "Resource::*",
-          ],
-          "id": "AwsSolutions-IAM5",
-          "reason": "Wildcard permissions are required for auto-generated S3 notification handler to access CloudWatch logs",
-        },
-      ],
-    },
-  },
   "Outputs": {
     "CloudFrontDistributionLogsBucketName": {
       "Description": "Name of the CloudFront distribution logs S3 bucket",
@@ -216,6 +196,26 @@ exports[`LimulusDotNetStack > creates expected resources 1`] = `
         "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleDefaultPolicy2CF63D36",
         "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC",
       ],
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "applies_to": [
+                "Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+              "id": "AwsSolutions-IAM4",
+              "reason": "AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler",
+            },
+            {
+              "applies_to": [
+                "Resource::*",
+              ],
+              "id": "AwsSolutions-IAM5",
+              "reason": "CDK grants the auto-generated S3 notification handler s3:PutBucketNotification on every bucket",
+            },
+          ],
+        },
+      },
       "Properties": {
         "Code": {
           "ZipFile": "import boto3  # type: ignore
@@ -343,6 +343,26 @@ def sort_filter_rules(json_obj):
       "Type": "AWS::Lambda::Function",
     },
     "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleB6FB88EC": {
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "applies_to": [
+                "Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+              "id": "AwsSolutions-IAM4",
+              "reason": "AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler",
+            },
+            {
+              "applies_to": [
+                "Resource::*",
+              ],
+              "id": "AwsSolutions-IAM5",
+              "reason": "CDK grants the auto-generated S3 notification handler s3:PutBucketNotification on every bucket",
+            },
+          ],
+        },
+      },
       "Properties": {
         "AssumeRolePolicyDocument": {
           "Statement": [
@@ -374,6 +394,26 @@ def sort_filter_rules(json_obj):
       "Type": "AWS::IAM::Role",
     },
     "BucketNotificationsHandler050a0587b7544547bf325f094a3db834RoleDefaultPolicy2CF63D36": {
+      "Metadata": {
+        "cdk_nag": {
+          "rules_to_suppress": [
+            {
+              "applies_to": [
+                "Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole",
+              ],
+              "id": "AwsSolutions-IAM4",
+              "reason": "AWS managed policy AWSLambdaBasicExecutionRole is appropriate for auto-generated S3 notification handler",
+            },
+            {
+              "applies_to": [
+                "Resource::*",
+              ],
+              "id": "AwsSolutions-IAM5",
+              "reason": "CDK grants the auto-generated S3 notification handler s3:PutBucketNotification on every bucket",
+            },
+          ],
+        },
+      },
       "Properties": {
         "PolicyDocument": {
           "Statement": [
@@ -419,7 +459,9 @@ def sort_filter_rules(json_obj):
             {
               "CachePolicyId": "4135ea2d-6df8-44a3-9df3-4b5a84be39ad",
               "Compress": true,
-              "OriginRequestPolicyId": "b689b0a8-53d0-40ab-baf2-68738e2966ac",
+              "OriginRequestPolicyId": {
+                "Ref": "WebfingerOriginRequestPolicy9D89FEF7",
+              },
               "PathPattern": "/.well-known/webfinger",
               "TargetOriginId": "TestStackCloudFrontDistributionOrigin2141047F8",
               "ViewerProtocolPolicy": "redirect-to-https",
@@ -671,7 +713,7 @@ def sort_filter_rules(json_obj):
       "Type": "AWS::CloudFront::CachePolicy",
     },
     "CloudFrontDistributionLogsBucketA229EF73": {
-      "DeletionPolicy": "Delete",
+      "DeletionPolicy": "Retain",
       "Metadata": {
         "cdk_nag": {
           "rules_to_suppress": [
@@ -713,6 +755,12 @@ def sort_filter_rules(json_obj):
             },
           ],
         },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true,
+        },
         "Tags": [
           {
             "Key": "aws-cdk:auto-delete-objects",
@@ -721,10 +769,10 @@ def sort_filter_rules(json_obj):
         ],
       },
       "Type": "AWS::S3::Bucket",
-      "UpdateReplacePolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
     },
     "CloudFrontDistributionLogsBucketAutoDeleteObjectsCustomResourceB08B9614": {
-      "DeletionPolicy": "Delete",
+      "DeletionPolicy": "Retain",
       "DependsOn": [
         "CloudFrontDistributionLogsBucketPolicy2C8E4618",
       ],
@@ -740,7 +788,7 @@ def sort_filter_rules(json_obj):
         },
       },
       "Type": "Custom::S3AutoDeleteObjects",
-      "UpdateReplacePolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
     },
     "CloudFrontDistributionLogsBucketNotifications6FBD14DB": {
       "DependsOn": [
@@ -898,6 +946,23 @@ def sort_filter_rules(json_obj):
             ],
           },
           "Name": "limulus-dot-net-immutable-response-headers-main",
+          "SecurityHeadersConfig": {
+            "ContentSecurityPolicy": {
+              "ContentSecurityPolicy": "frame-ancestors 'none'",
+              "Override": true,
+            },
+            "ContentTypeOptions": {
+              "Override": true,
+            },
+            "ReferrerPolicy": {
+              "Override": true,
+              "ReferrerPolicy": "strict-origin-when-cross-origin",
+            },
+            "StrictTransportSecurity": {
+              "AccessControlMaxAgeSec": 31536000,
+              "Override": true,
+            },
+          },
         },
       },
       "Type": "AWS::CloudFront::ResponseHeadersPolicy",
@@ -1034,6 +1099,23 @@ try {
             ],
           },
           "Name": "limulus-dot-net-response-headers-main",
+          "SecurityHeadersConfig": {
+            "ContentSecurityPolicy": {
+              "ContentSecurityPolicy": "frame-ancestors 'none'",
+              "Override": true,
+            },
+            "ContentTypeOptions": {
+              "Override": true,
+            },
+            "ReferrerPolicy": {
+              "Override": true,
+              "ReferrerPolicy": "strict-origin-when-cross-origin",
+            },
+            "StrictTransportSecurity": {
+              "AccessControlMaxAgeSec": 31536000,
+              "Override": true,
+            },
+          },
         },
       },
       "Type": "AWS::CloudFront::ResponseHeadersPolicy",
@@ -1288,7 +1370,7 @@ try {
       "Type": "AWS::Route53::RecordSetGroup",
     },
     "StaticSiteBucket8958EE3F": {
-      "DeletionPolicy": "Delete",
+      "DeletionPolicy": "Retain",
       "Metadata": {
         "cdk_nag": {
           "rules_to_suppress": [
@@ -1309,6 +1391,17 @@ try {
             },
           ],
         },
+        "LifecycleConfiguration": {
+          "Rules": [
+            {
+              "Id": "ExpireOldVersions",
+              "NoncurrentVersionExpiration": {
+                "NoncurrentDays": 30,
+              },
+              "Status": "Enabled",
+            },
+          ],
+        },
         "OwnershipControls": {
           "Rules": [
             {
@@ -1316,18 +1409,27 @@ try {
             },
           ],
         },
+        "PublicAccessBlockConfiguration": {
+          "BlockPublicAcls": true,
+          "BlockPublicPolicy": true,
+          "IgnorePublicAcls": true,
+          "RestrictPublicBuckets": true,
+        },
         "Tags": [
           {
             "Key": "aws-cdk:auto-delete-objects",
             "Value": "true",
           },
         ],
+        "VersioningConfiguration": {
+          "Status": "Enabled",
+        },
       },
       "Type": "AWS::S3::Bucket",
-      "UpdateReplacePolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
     },
     "StaticSiteBucketAutoDeleteObjectsCustomResource2478938F": {
-      "DeletionPolicy": "Delete",
+      "DeletionPolicy": "Retain",
       "DependsOn": [
         "StaticSiteBucketPolicy54AA1C72",
       ],
@@ -1343,7 +1445,7 @@ try {
         },
       },
       "Type": "Custom::S3AutoDeleteObjects",
-      "UpdateReplacePolicy": "Delete",
+      "UpdateReplacePolicy": "Retain",
     },
     "StaticSiteBucketPolicy54AA1C72": {
       "Properties": {
@@ -1469,51 +1571,6 @@ try {
                 ],
               },
             },
-            {
-              "Action": "s3:GetObject",
-              "Condition": {
-                "StringEquals": {
-                  "AWS:SourceArn": {
-                    "Fn::Join": [
-                      "",
-                      [
-                        "arn:",
-                        {
-                          "Ref": "AWS::Partition",
-                        },
-                        ":cloudfront::",
-                        {
-                          "Ref": "AWS::AccountId",
-                        },
-                        ":distribution/",
-                        {
-                          "Ref": "CloudFrontDistributionBA64CE3A",
-                        },
-                      ],
-                    ],
-                  },
-                },
-              },
-              "Effect": "Allow",
-              "Principal": {
-                "Service": "cloudfront.amazonaws.com",
-              },
-              "Resource": {
-                "Fn::Join": [
-                  "",
-                  [
-                    {
-                      "Fn::GetAtt": [
-                        "StaticSiteBucket8958EE3F",
-                        "Arn",
-                      ],
-                    },
-                    "/*",
-                  ],
-                ],
-              },
-              "Sid": "AllowCloudFrontServicePrincipalReadOnly",
-            },
           ],
           "Version": "2012-10-17",
         },
@@ -1531,6 +1588,28 @@ try {
         },
       },
       "Type": "AWS::CloudFront::OriginAccessControl",
+    },
+    "WebfingerOriginRequestPolicy9D89FEF7": {
+      "Properties": {
+        "OriginRequestPolicyConfig": {
+          "Comment": "Forward only what webfinger needs",
+          "CookiesConfig": {
+            "CookieBehavior": "none",
+          },
+          "HeadersConfig": {
+            "HeaderBehavior": "whitelist",
+            "Headers": [
+              "Accept",
+              "Origin",
+            ],
+          },
+          "Name": "limulus-dot-net-webfinger-main",
+          "QueryStringsConfig": {
+            "QueryStringBehavior": "all",
+          },
+        },
+      },
+      "Type": "AWS::CloudFront::OriginRequestPolicy",
     },
   },
   "Rules": {
