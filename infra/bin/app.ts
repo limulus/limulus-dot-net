@@ -6,44 +6,38 @@ import esMain from 'es-main'
 
 import { LimulusDotNetStack } from '../lib/limulus-dot-net-stack.ts'
 
-export function createApp(context?: Record<string, any>): cdk.App {
-  const app = new cdk.App({ context })
+export function createApp(): cdk.App {
+  const app = new cdk.App()
 
-  const branchName =
-    app.node.tryGetContext('branchName') || process.env.BRANCH_NAME || 'main'
-
-  const stack = new LimulusDotNetStack(app, `limulus-dot-net-${branchName}`, {
+  const stack = new LimulusDotNetStack(app, 'limulus-dot-net-main', {
     env: {
       account: process.env.CDK_DEFAULT_ACCOUNT,
       region: process.env.CDK_DEFAULT_REGION,
     },
-    branchName,
   })
 
-  // Apply logical ID mapping only for main branch to preserve existing CloudFormation resources
-  if (branchName === 'main') {
-    cdk.Aspects.of(stack).add(
-      new LogicalIdMapper({
-        map: {
-          StaticSiteBucket8958EE3F: 'StaticSiteBucket',
-          CloudFrontDistributionLogsBucketA229EF73: 'CloudFrontDistributionLogsBucket',
-          CloudFrontDistributionBA64CE3A: 'CloudFrontDistribution',
-          CloudFrontDistributionDefaultCachePolicy62CD01AF:
-            'CloudFrontDistributionDefaultCachePolicy',
-          CloudFrontDistributionForeverCachePolicy7E1BBE93:
-            'CloudFrontDistributionForeverCachePolicy',
-          CloudFrontResponseHeadersPolicyAE075C65: 'CloudFrontResponseHeadersPolicy',
-          CloudFrontImmutableResponseHeadersPolicyC2635014:
-            'CloudFrontImmutableResponseHeadersPolicy',
-          CloudFrontRequestFunction8D53A99A: 'CloudFrontRequestFunction',
-          StaticSiteOAC0E9675D5: 'StaticSiteBucketOriginAccessControl',
-          LogProcessingSqsDeadLetterQueueBCE15394: 'LogProcessingSqsDeadLetterQueue',
-          LogProcessingSqsQueueEB4F57A0: 'LogProcessingSqsQueue',
-          Route53RecordSetGroup: 'Route53RecordSetGroup',
-        },
-      })
-    )
-  }
+  // Keep the logical IDs of the original CloudFormation template, so its resources stay
+  cdk.Aspects.of(stack).add(
+    new LogicalIdMapper({
+      map: {
+        StaticSiteBucket8958EE3F: 'StaticSiteBucket',
+        CloudFrontDistributionLogsBucketA229EF73: 'CloudFrontDistributionLogsBucket',
+        CloudFrontDistributionBA64CE3A: 'CloudFrontDistribution',
+        CloudFrontDistributionDefaultCachePolicy62CD01AF:
+          'CloudFrontDistributionDefaultCachePolicy',
+        CloudFrontDistributionForeverCachePolicy7E1BBE93:
+          'CloudFrontDistributionForeverCachePolicy',
+        CloudFrontResponseHeadersPolicyAE075C65: 'CloudFrontResponseHeadersPolicy',
+        CloudFrontImmutableResponseHeadersPolicyC2635014:
+          'CloudFrontImmutableResponseHeadersPolicy',
+        CloudFrontRequestFunction8D53A99A: 'CloudFrontRequestFunction',
+        StaticSiteOAC0E9675D5: 'StaticSiteBucketOriginAccessControl',
+        LogProcessingSqsDeadLetterQueueBCE15394: 'LogProcessingSqsDeadLetterQueue',
+        LogProcessingSqsQueueEB4F57A0: 'LogProcessingSqsQueue',
+        Route53RecordSetGroup: 'Route53RecordSetGroup',
+      },
+    })
+  )
 
   // Apply CDK Nag security checks
   cdk.Aspects.of(app).add(new AwsSolutionsChecks({ verbose: true }))
