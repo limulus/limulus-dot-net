@@ -146,12 +146,6 @@ export class LimulusDotNetStack extends cdk.Stack {
             'Policy::arn:<AWS::Partition>:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole',
           ],
         },
-        {
-          id: 'AwsSolutions-IAM5',
-          reason:
-            'CDK grants the auto-generated S3 notification handler s3:PutBucketNotification on every bucket',
-          appliesTo: ['Resource::*'],
-        },
       ],
       true
     )

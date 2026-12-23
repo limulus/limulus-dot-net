@@ -11,6 +11,7 @@ import { PassThrough } from 'node:stream'
 import prettyBytes from 'pretty-bytes'
 import sharp from 'sharp'
 
+import { fNumberText } from './photos/exif-numbers.ts'
 import { photoDbText, withPhoto } from './photos/photo-db.ts'
 
 const baseUrl = `https://pho.limulus.net`
@@ -153,8 +154,8 @@ async function processFile(file) {
     lens: meta.xmp.Lens?.description ?? meta.exif.LensModel?.description,
     focalLength: meta.exif.FocalLength?.description,
     exposureTime: meta.exif.ExposureTime?.description,
-    fNumber: meta.exif.FNumber?.description,
-    iso: meta.exif.ISOSpeedRatings?.description,
+    fNumber: meta.exif.FNumber && fNumberText(meta.exif.FNumber.value),
+    iso: meta.exif.ISOSpeedRatings?.value,
     flash: meta.exif.Flash?.description,
     exposureMode: meta.exif.ExposureMode?.description,
     whiteBalance: meta.exif.WhiteBalance?.description,

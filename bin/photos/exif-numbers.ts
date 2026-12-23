@@ -61,3 +61,11 @@ export function exifNumbers(photo: ExifStrings): ExifNumbers {
   }
   return numbers
 }
+
+/**
+ * An f-number's EXIF fraction as the string the database holds: `[178, 100]` is `"f/1.78"`.
+ * exifreader's own description of it is rounded to one decimal.
+ */
+export function fNumberText([numerator, denominator]: [number, number]): string {
+  return `f/${numerator / denominator}`
+}
