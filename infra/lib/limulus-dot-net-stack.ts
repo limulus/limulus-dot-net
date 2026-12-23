@@ -10,18 +10,20 @@ import * as sqs from 'aws-cdk-lib/aws-sqs'
 import { NagSuppressions } from 'cdk-nag'
 import { Construct } from 'constructs'
 
-export interface LimulusDotNetStackProps extends cdk.StackProps {
-  branchName: string
-  zoneId: string
-  certificateArn: string
-}
+const DOMAIN_NAMES = ['limulus.net', 'www.limulus.net']
 
 export class LimulusDotNetStack extends cdk.Stack {
-  constructor(scope: Construct, id: string, props: LimulusDotNetStackProps) {
+  constructor(scope: Construct, id: string, props?: cdk.StackProps) {
     super(scope, id, props)
 
-    const { branchName, zoneId, certificateArn } = props
-    const isMainBranch = branchName === 'main'
+    // Parameters rather than values in the template, because CD uploads the template as an
+    // artifact, which anyone can download from a public repo
+    const zoneId = new cdk.CfnParameter(this, 'HostedZoneId', {
+      description: 'The Route 53 hosted zone ID for limulus.net',
+    }).valueAsString
+    const certificateArn = new cdk.CfnParameter(this, 'CertificateArn', {
+      description: 'The ARN of the us-east-1 certificate for limulus.net, www and *',
+    }).valueAsString
 
     // S3 Bucket for static site content
     const staticSiteBucket = new s3.Bucket(this, 'StaticSiteBucket', {
@@ -74,14 +76,14 @@ export class LimulusDotNetStack extends cdk.Stack {
       this,
       'LogProcessingSqsDeadLetterQueue',
       {
-        queueName: `limulus-dot-net-log-processing-dlq-${branchName}`,
+        queueName: 'limulus-dot-net-log-processing-dlq-main',
         retentionPeriod: cdk.Duration.days(14),
         enforceSSL: true,
       }
     )
 
     const logProcessingQueue = new sqs.Queue(this, 'LogProcessingSqsQueue', {
-      queueName: `limulus-dot-net-log-processing-${branchName}`,
+      queueName: 'limulus-dot-net-log-processing-main',
       retentionPeriod: cdk.Duration.days(14),
       visibilityTimeout: cdk.Duration.minutes(5),
       enforceSSL: true,
@@ -122,7 +124,7 @@ export class LimulusDotNetStack extends cdk.Stack {
       this,
       'CloudFrontDistributionDefaultCachePolicy',
       {
-        cachePolicyName: `limulus-dot-net-cache-${branchName}`,
+        cachePolicyName: 'limulus-dot-net-cache-main',
         comment: 'Default cache policy for limulus.net',
         defaultTtl: cdk.Duration.minutes(1),
         maxTtl: cdk.Duration.days(365),
@@ -139,7 +141,7 @@ export class LimulusDotNetStack extends cdk.Stack {
       this,
       'CloudFrontDistributionForeverCachePolicy',
       {
-        cachePolicyName: `limulus-dot-net-forever-cache-${branchName}`,
+        cachePolicyName: 'limulus-dot-net-forever-cache-main',
         comment: 'Cache policy for immutable assets',
         defaultTtl: cdk.Duration.days(365),
         maxTtl: cdk.Duration.days(365),
@@ -157,7 +159,7 @@ export class LimulusDotNetStack extends cdk.Stack {
       this,
       'CloudFrontResponseHeadersPolicy',
       {
-        responseHeadersPolicyName: `limulus-dot-net-response-headers-${branchName}`,
+        responseHeadersPolicyName: 'limulus-dot-net-response-headers-main',
         comment: 'Add headers to allow fine grained timers in JS runtime',
         customHeadersBehavior: {
           customHeaders: [
@@ -176,7 +178,7 @@ export class LimulusDotNetStack extends cdk.Stack {
       this,
       'CloudFrontImmutableResponseHeadersPolicy',
       {
-        responseHeadersPolicyName: `limulus-dot-net-immutable-response-headers-${branchName}`,
+        responseHeadersPolicyName: 'limulus-dot-net-immutable-response-headers-main',
         comment: 'Add headers to cache resources forever',
         customHeadersBehavior: {
           customHeaders: [
@@ -198,7 +200,7 @@ export class LimulusDotNetStack extends cdk.Stack {
 
     // CloudFront Function for URL rewrites and redirects
     const requestFunction = new cloudfront.Function(this, 'CloudFrontRequestFunction', {
-      functionName: `limulus-dot-net-rewrite-${branchName}`,
+      functionName: 'limulus-dot-net-rewrite-main',
       comment: 'Default request handler - JavaScript with JSDoc types',
       runtime: cloudfront.FunctionRuntime.JS_2_0,
       code: cloudfront.FunctionCode.fromFile({
@@ -217,11 +219,9 @@ export class LimulusDotNetStack extends cdk.Stack {
 
     // CloudFront Distribution (moved up to reference in bucket policy)
     const distribution = new cloudfront.Distribution(this, 'CloudFrontDistribution', {
-      comment: `limulus-dot-net ${branchName}`,
+      comment: 'limulus-dot-net main',
       defaultRootObject: 'index.html',
-      domainNames: isMainBranch
-        ? ['limulus.net', 'www.limulus.net']
-        : [`${branchName}.limulus.net`],
+      domainNames: DOMAIN_NAMES,
       certificate: certificatemanager.Certificate.fromCertificateArn(
         this,
         'Certificate',
@@ -348,76 +348,31 @@ export class LimulusDotNetStack extends cdk.Stack {
 
     // Route53 DNS Records - using CfnRecordSetGroup to match original CloudFormation template
 
-    const recordSets = isMainBranch
-      ? [
-          {
-            name: 'limulus.net',
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2', // CloudFront hosted zone ID
-            },
-          },
-          {
-            name: 'limulus.net',
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: 'www.limulus.net',
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: 'www.limulus.net',
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-        ]
-      : [
-          {
-            name: `${branchName}.limulus.net`,
-            type: 'A',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-          {
-            name: `${branchName}.limulus.net`,
-            type: 'AAAA',
-            aliasTarget: {
-              dnsName: distribution.distributionDomainName,
-              hostedZoneId: 'Z2FDTNDATAQYW2',
-            },
-          },
-        ]
+    const recordSets = DOMAIN_NAMES.flatMap((name) =>
+      ['A', 'AAAA'].map((type) => ({
+        name,
+        type,
+        aliasTarget: {
+          dnsName: distribution.distributionDomainName,
+          hostedZoneId: 'Z2FDTNDATAQYW2', // CloudFront hosted zone ID
+        },
+      }))
+    )
 
     new route53.CfnRecordSetGroup(this, 'Route53RecordSetGroup', {
       hostedZoneId: zoneId,
       recordSets,
     })
 
-    if (isMainBranch) {
-      // Makes limulus.net the Bluesky handle for this DID. The DID stays the same if
-      // the account moves to another PDS, so this record does not change with it.
-      new route53.CfnRecordSet(this, 'AtprotoHandleRecord', {
-        hostedZoneId: zoneId,
-        name: '_atproto.limulus.net',
-        type: 'TXT',
-        ttl: '3600',
-        resourceRecords: ['"did=did:plc:m26xajbedax5paqvfewsqona"'],
-      })
-    }
+    // Makes limulus.net the Bluesky handle for this DID. The DID stays the same if
+    // the account moves to another PDS, so this record does not change with it.
+    new route53.CfnRecordSet(this, 'AtprotoHandleRecord', {
+      hostedZoneId: zoneId,
+      name: '_atproto.limulus.net',
+      type: 'TXT',
+      ttl: '3600',
+      resourceRecords: ['"did=did:plc:m26xajbedax5paqvfewsqona"'],
+    })
 
     // Outputs
     new cdk.CfnOutput(this, 'StaticSiteBucketName', {
