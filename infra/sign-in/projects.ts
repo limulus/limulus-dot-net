@@ -24,4 +24,9 @@ export const PROJECTS: Project[] = [
     name: 'mystery-local',
     callbackUrls: ['http://localhost:3000/auth/callback'],
   },
+  {
+    name: 'apps',
+    callbackUrls: ['https://apps.limulus.net/auth/callback'],
+    groups: ['apps-installer'],
+  },
 ]
