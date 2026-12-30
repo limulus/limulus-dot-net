@@ -3,6 +3,7 @@ import pFilter from 'p-filter'
 
 import { VideoOnDemand } from '.'
 import { VODEvent } from './VODEvent'
+import { isHdrScreen, levelsForScreen } from './dynamic-range'
 import { findPreferredLanguage } from './preferred-language'
 
 export const createHlsAndBindEvents = (
@@ -11,7 +12,11 @@ export const createHlsAndBindEvents = (
 ): Hls | null => {
   if (!Hls.isSupported()) return null
 
-  const hls = new Hls({ autoStartLoad: false })
+  const hls = new Hls({
+    autoStartLoad: false,
+    // Without a preference, hls.js starts in SDR on an HDR screen too.
+    videoPreference: { preferHDR: isHdrScreen() },
+  })
 
   // Load the HLS stream when the video starts playing. Only needed if autoStartLoad is
   // false.
@@ -113,11 +118,16 @@ const keepSubtitlesShowing = (hls: Hls, videoEl: HTMLVideoElement) => {
 }
 
 /**
- * Returns the available quality levels based on the video codec and what is supported by
- * the browser.
+ * Returns the available quality levels based on the video codec, what is supported by the
+ * browser, and whether the screen shows HDR.
  */
 export const availableQualityLevels = async (levels: Level[]): Promise<Level[]> =>
-  uniqueHeights(await onlySupportedLevels(rankLevelsByVideoCodec(levels)))
+  uniqueHeights(
+    levelsForScreen(
+      await onlySupportedLevels(rankLevelsByVideoCodec(levels)),
+      isHdrScreen()
+    )
+  )
 
 /**
  * Sorts levels by video codec ranking (prefer higher efficiency codecs)
