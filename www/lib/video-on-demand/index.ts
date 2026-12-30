@@ -4,7 +4,6 @@ import 'media-chrome/menu'
 
 import Hls, { Level } from 'hls.js'
 
-import './AudioLanguageMenu'
 import { VODEvent } from './VODEvent'
 import { availableQualityLevels, createHlsAndBindEvents } from './hls'
 
@@ -19,12 +18,6 @@ template.innerHTML = /* HTML */ `
       x-webkit-airplay="allow"
     ></video>
     <media-settings-menu hidden anchor="auto">
-      <media-settings-menu-item id="audio-item">
-        Audio
-        <audio-language-menu slot="submenu" hidden>
-          <div slot="title">Audio</div>
-        </audio-language-menu>
-      </media-settings-menu-item>
       <media-settings-menu-item>
         Captions
         <media-captions-menu slot="submenu" hidden>
@@ -85,6 +78,16 @@ template.innerHTML = /* HTML */ `
   </style>
 `
 
+const audioItemTemplate = document.createElement('template')
+audioItemTemplate.innerHTML = /* HTML */ `
+  <media-settings-menu-item id="audio-item">
+    Audio
+    <media-audio-track-menu slot="submenu" hidden>
+      <div slot="title">Audio</div>
+    </media-audio-track-menu>
+  </media-settings-menu-item>
+`
+
 export class VideoOnDemand extends HTMLElement {
   #hls: Hls | null
   #videoEl: HTMLVideoElement
@@ -103,23 +106,22 @@ export class VideoOnDemand extends HTMLElement {
 
   /**
    * Keeps the Audio item in the settings menu only while there is more than one audio track.
-   * It is removed rather than hidden, since the menu's keyboard navigation would still stop
+   * It is added rather than unhidden, since the menu's keyboard navigation would still stop
    * at a hidden item.
    */
   #showAudioMenuWhenThereIsAChoice() {
     const settingsMenu = this.shadowRoot!.querySelector('media-settings-menu')!
-    const audioItem = this.shadowRoot!.querySelector('#audio-item')!
     const { audioTracks } = this.#videoEl
 
     const update = () => {
+      const audioItem = settingsMenu.querySelector('#audio-item')
       if (audioTracks.length > 1) {
-        if (!audioItem.isConnected) settingsMenu.prepend(audioItem)
+        if (!audioItem) settingsMenu.prepend(audioItemTemplate.content.cloneNode(true))
       } else {
-        audioItem.remove()
+        audioItem?.remove()
       }
     }
 
-    update()
     audioTracks.addEventListener('addtrack', update)
     audioTracks.addEventListener('removetrack', update)
   }

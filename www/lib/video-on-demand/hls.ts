@@ -38,6 +38,7 @@ export const createHlsAndBindEvents = (
   })
 
   bindAudioTracks(hls, videoEl)
+  keepSubtitlesShowing(hls, videoEl)
 
   return hls
 }
@@ -51,7 +52,13 @@ const bindAudioTracks = (hls: Hls, videoEl: HTMLVideoElement) => {
   const playEnabledTrack = () => {
     const enabled = [...videoEl.audioTracks].find((track) => track.enabled)
     // By name and language, not index: each audio group has its own copy of every language.
-    if (enabled) hls.setAudioOption({ name: enabled.label, lang: enabled.language })
+    if (!enabled) return
+    // Without `flushImmediate`, the old language plays on until its buffer runs out.
+    hls.setAudioOption({
+      name: enabled.label,
+      lang: enabled.language,
+      flushImmediate: true,
+    })
   }
 
   hls.on(Hls.Events.MANIFEST_PARSED, (_event, { audioTracks, subtitleTracks }) => {
@@ -82,6 +89,27 @@ const bindAudioTracks = (hls: Hls, videoEl: HTMLVideoElement) => {
     playEnabledTrack()
     videoEl.audioTracks.addEventListener('change', playEnabledTrack)
   })
+}
+
+/**
+ * Keeps the subtitles hls.js turns on showing in Safari too. When hls.js adds its subtitle
+ * tracks, WebKit turns them off to apply the system's caption setting, and hls.js takes that
+ * for the viewer's choice. This turns them back on at that first change. hls.js adds the
+ * tracks when playback starts, and again when it recovers from a media error.
+ */
+const keepSubtitlesShowing = (hls: Hls, videoEl: HTMLVideoElement) => {
+  const { textTracks } = videoEl
+
+  const showSelectedTrack = () => {
+    if (!textTracks.length) return
+    textTracks.removeEventListener('change', showSelectedTrack)
+    const selected = hls.subtitleTrack
+    if (selected !== -1) hls.subtitleTrack = selected
+  }
+  const showAtNextChange = () => textTracks.addEventListener('change', showSelectedTrack)
+
+  hls.on(Hls.Events.SUBTITLE_TRACKS_UPDATED, showAtNextChange)
+  hls.on(Hls.Events.MEDIA_ATTACHED, showAtNextChange)
 }
 
 /**
