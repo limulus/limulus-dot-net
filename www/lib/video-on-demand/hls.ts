@@ -3,6 +3,7 @@ import pFilter from 'p-filter'
 
 import { VideoOnDemand } from '.'
 import { VODEvent } from './VODEvent'
+import { findPreferredLanguage } from './preferred-language'
 
 export const createHlsAndBindEvents = (
   vodEl: VideoOnDemand,
@@ -36,7 +37,51 @@ export const createHlsAndBindEvents = (
     )
   })
 
+  bindAudioTracks(hls, videoEl)
+
   return hls
+}
+
+/**
+ * Lists the stream's audio languages as the video element's `audioTracks`, as a browser
+ * playing HLS natively does, and plays the one enabled there. The first is the viewer's
+ * language where the stream has it, else the stream's default.
+ */
+const bindAudioTracks = (hls: Hls, videoEl: HTMLVideoElement) => {
+  const playEnabledTrack = () => {
+    const enabled = [...videoEl.audioTracks].find((track) => track.enabled)
+    // By name and language, not index: each audio group has its own copy of every language.
+    if (enabled) hls.setAudioOption({ name: enabled.label, lang: enabled.language })
+  }
+
+  hls.on(Hls.Events.MANIFEST_PARSED, (_event, { audioTracks, subtitleTracks }) => {
+    const languages = audioTracks.filter(
+      ({ name, lang }, index) =>
+        index ===
+        audioTracks.findIndex((track) => track.name === name && track.lang === lang)
+    )
+    if (languages.length < 2) return
+
+    const initial =
+      findPreferredLanguage(languages, navigator.languages) ??
+      languages.find((track) => track.default) ??
+      languages[0]
+
+    languages.forEach((language, index) => {
+      const kind = language.default ? 'main' : 'alternative'
+      const track = videoEl.addAudioTrack(kind, language.name, language.lang)
+      track.id = `${index}`
+      track.enabled = language === initial
+    })
+
+    // Subtitles start in the same language as the audio. With none in it, the stream's
+    // default subtitles show, as they do for a stream with one audio language.
+    const subtitles = findPreferredLanguage(subtitleTracks, [initial.lang ?? ''])
+    if (subtitles) hls.setSubtitleOption({ name: subtitles.name, lang: subtitles.lang })
+
+    playEnabledTrack()
+    videoEl.audioTracks.addEventListener('change', playEnabledTrack)
+  })
 }
 
 /**
