@@ -1,21 +1,58 @@
 <lem-fn articleVod(vod: Vod)>
   <article-vod class="articleVod">
-    <video-on-demand vod="<lem.vod.id>">
-      <img async crossorigin="anonymous" loading="lazy" decoding="async"
-        src="https://vod.limulus.net/<lem.vod.id>/poster.jpeg"
-        width="1280" height="720" alt="<lem.vod.alt>"
-        onload="this.classList.add('loadingAnimation')">
-      <noscript>
-        <p>Enable JavaScript to Watch</p>
-      </noscript>
-    </video-on-demand>
+    <figure>
+      <video-on-demand vod="<lem.vod.id>">
+        <img async crossorigin="anonymous" loading="lazy" decoding="async"
+          src="https://vod.limulus.net/<lem.vod.id>/poster.jpeg"
+          width="1280" height="720" alt="<lem.vod.alt>"
+          onload="this.classList.add('loadingAnimation')">
+        <p>
+          <a href="<lem.page.url>">Watch this video on <lem.site.info.name></a> with JavaScript enabled.
+        </p>
+      </video-on-demand>
+      <lem-if vod.caption>
+        <figcaption><lem.vod.caption></figcaption>
+      </lem-if>
+    </figure>
 
     <script type="module" src="<lem.asset("/lib/video-on-demand/index.js")>" async></script>
   </article-vod>
   <lem-style>
     .articleVod {
-      & noscript p {
+      display: block;
+      clear: both;
+      margin: 1rem 0;
+
+      & video-on-demand {
+        display: block;
+        margin-left: calc(var(--body-padding) * -1);
+        max-width: 100vw;
+        width: calc(100% + var(--body-padding) * 2);
+        height: auto;
+      }
+
+      & video-on-demand img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+
+      /* For readers without JavaScript, and for feed readers, which have no stylesheet. */
+      & video-on-demand p {
         text-align: center;
+
+        @media (scripting: enabled) {
+          display: none;
+        }
+      }
+
+      & figcaption {
+        margin: 0.5rem 0;
+        font-size: 0.9rem;
+        text-align: right;
+        --var-font-wght: 400;
+        --var-font-slnt: -5;
+        font-synthesis: none;
       }
 
       & img.loadingAnimation {

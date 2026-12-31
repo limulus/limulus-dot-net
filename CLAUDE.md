@@ -111,8 +111,9 @@ anywhere), the plugins, and the dev server's headers.
   every post its reading time, counted from the prose a reader sees. Markdown is comrak's; a
   lem call on a line of its own places a component —
   `articlePhoto(site.photos["alias"], .right)` (or `.left`, `.hero`),
-  `demoWithFallback("element-name")` for a penumbra demo — and a WebC or Liquid tag in a
-  post prints as text
+  `demoWithFallback("element-name")` for a penumbra demo,
+  `articleVod({ id: "…", alt: "…" })` for a video, with an optional `caption` — and a WebC
+  or Liquid tag in a post prints as text
 - The index pages and 404 are page templates (`www/index.lem`, `www/404.lem`, each
   section's `index.lem`), typed `SitePage`; `site.pages` holds every `index.lem`, which is
   how `/` reads the sections' teasers. The photo and TIL topic pages are generators

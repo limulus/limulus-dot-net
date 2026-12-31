@@ -67,6 +67,7 @@
   id: string
   alt: string
   duration: duration?
+  caption: string?
 </lem-type>
 
 <lem-type RevisionScheme>

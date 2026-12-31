@@ -120,6 +120,9 @@ a component:
   floated `.left` or `.right`, or full width with `.hero`
 - `<lem.demoWithFallback("element-name")>`: a Penumbra demo's custom element, with a
   message for readers without JavaScript
+- `<lem.articleVod({ id: "video-name/ULID", alt: "Poster description" })>`: a video from
+  `vod.limulus.net`, with an optional `caption: "Text"` to show under it (see
+  [Videos](#videos))
 
 Any other `<lem.` or `<lem-` text belongs in a code span or fence, and a Liquid or WebC tag
 prints as written.
@@ -150,6 +153,7 @@ declare stops the build, as does a missing `date` or `author`.
   - `id`: The identifier of the video on `vod.limulus.net`
   - `alt`: Alternate text for the poster image
   - `duration`: The duration in seconds of the video
+  - `caption`: Optional text to show under the player
 - `scripts`: A script bundle the page loads, by its root path without a hash (see
   [Scripts](#scripts))
 - `linkUrl`: The URL of the linked content for link posts. When present, a `[link]` markdown
@@ -209,6 +213,11 @@ photos will effectively be orphaned.
 
 Videos are hosted on `vod.limulus.net`. Use the `hls-prep.js` script from [media-tools] to
 prepare a video for upload.
+
+A video can have a watch page of its own, a post with `type: VideoPost`, or sit in the body
+of any post with `articleVod`. Its `id` is its path on `vod.limulus.net`, the folder that
+holds `index.m3u8` and `poster.jpeg`. In the feeds a video in a post's body is its poster
+and a link to the post.
 
 [media-tools]: https://github.com/limulus/media-tools/
 
