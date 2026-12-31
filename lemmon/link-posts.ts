@@ -3,7 +3,7 @@
 // link post writes `[text][link]` against the `linkUrl` its front matter gives, so
 // without this its link renders as brackets.
 
-import type { DocumentSource, JsonValue, Plugin } from '@limulus/lemmon-shell'
+import type { DocumentSource, JsonValue, Plugin, PreviewHooks } from '@limulus/lemmon-shell'
 
 /**
  * A plugin whose `transformDocument` appends to each link post — a document whose front
@@ -20,10 +20,19 @@ import type { DocumentSource, JsonValue, Plugin } from '@limulus/lemmon-shell'
  * matter, on one holding whitespace, which would split the definition it is written into
  * and a `viaUrl`'s paragraph — a newline passes WHATWG's URL parser — and on a `viaUrl`
  * that is not a URL, which has no domain to credit, as Eleventy's build failed on it.
+ *
+ * It uses no Node API, so in a preview (lemmon's D49) this module is its own browser half.
  */
 export function linkPosts(): Plugin {
-  return { name: 'link-posts', transformDocument: appended }
+  return {
+    name: 'link-posts',
+    transformDocument: appended,
+    preview: { module: new URL(import.meta.url) },
+  }
 }
+
+/** The transform as a preview runs it, in a browser. */
+export default (): PreviewHooks => ({ transformDocument: appended })
 
 /** A field a link post gives: a string, and not an empty one, which Eleventy skipped. */
 const given = (value: JsonValue | undefined): value is string =>

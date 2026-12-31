@@ -23,6 +23,10 @@ export default {
   // The CloudFront function's redirect to Mastodon (infra/functions/cloudfront-request.js).
   served: ['/@eric'],
   passthrough: ['assets/**/*', '**/*.{png,svg,jpg,jpeg,xsd,xsl,txt,pdf}'],
+  // What Lemmon Composer renders a post's page with while it is being written (lemmon's
+  // D49), which it finds through /.well-known/net.limulus.lemmon.json. It holds everything
+  // the site loads, which this public repo publishes already.
+  preview: '/lemmon/',
   plugins: [
     bundler(),
     // Every `index.ts` and `worker.ts` under www/ bundled and hashed beside its source,

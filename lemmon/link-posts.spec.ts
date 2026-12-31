@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { linkPosts } from './link-posts.ts'
+import previewed, { linkPosts } from './link-posts.ts'
 
 type FrontMatter = Record<string, JsonValue>
 
@@ -43,6 +43,12 @@ function ours(frontMatter: FrontMatter, body: string): string {
 
 const LINK = 'https://www.example.com/a'
 const VIA = 'https://www.example.org/b'
+
+describe("linkPosts' preview half", () => {
+  it('should be the same transform', () => {
+    expect(previewed().transformDocument).toBe(linkPosts().transformDocument)
+  })
+})
 
 describe('linkPosts', () => {
   it('should leave a document without a linkUrl as it is', () => {

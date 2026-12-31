@@ -204,6 +204,17 @@ anywhere), the plugins, and the dev server's headers.
   carries the trailer on its merge commit, so it takes `--no-ff`, since a fast-forward
   pushes the branch's own tip; a revision listed by mistake goes quiet by hand, with
   `"quiet": true` added to it in `revisions.json`
+- `preview` in `lemmon.config.ts` has each build write Lemmon's preview kit (its D49), which
+  Lemmon Composer downloads to show a post's page as it is written:
+  `/.well-known/net.limulus.lemmon.json`, whose name never changes, and under `/lemmon/` the
+  engine, core and site it names by hash, which CloudFront's rule for hashed names caches
+  forever. CD uploads `dist/www` with `include-hidden-files`, without which the first is
+  left out. The site file is every template, document and data file `site.lem` binds, whole,
+  so bind nothing there that this public repo does not hold, and no `env("…")`, which stops
+  the build. A plugin with a `transformDocument` or `marks` needs a `preview` half that runs
+  in a browser: `link-posts.ts` is its own, and `svg-sprite-preview.ts` places the sprites
+  the build made. An edit to the site's templates reaches the app's previews once it is
+  deployed
 - `lemmon/` holds the site's own plugins, written against `@limulus/lemmon-shell`'s
   exports, with their specs. `svgSprite()` (`lemmon/svg-sprite.ts`) fills `page.lem`'s
   `mark("sprite")` with the inline sprite of `www/assets/svg/common`, so a new icon there

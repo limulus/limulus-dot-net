@@ -37,7 +37,8 @@ export interface Spriter {
  * an empty file, a file svg-sprite could not read as SVG — stops the build with an error
  * at the config. A sprite is rebuilt only when a file's name, size, mtime or ctime has
  * changed, so a plugin `lem dev` keeps across rebuilds serves an icon added or edited
- * since the last one; the producers place what this build's hook built.
+ * since the last one; the producers place what this build's hook built. A preview (lemmon's
+ * D49), which runs in a browser, where svg-sprite cannot, is given the sprites it built.
  */
 export function svgSprite(
   sprites: Record<string, string>,
@@ -79,6 +80,13 @@ export function svgSprite(
         return marks.map(() => html)
       },
     })),
+    preview: {
+      module: new URL('svg-sprite-preview.ts', import.meta.url),
+      data: () => {
+        assert(built !== undefined, 'the shell runs the assets hook before it asks')
+        return Object.fromEntries(built)
+      },
+    },
   }
 }
 

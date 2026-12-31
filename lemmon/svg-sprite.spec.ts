@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 import SVGSpriter, { type Config } from 'svg-sprite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
+import previewed from './svg-sprite-preview.ts'
 import { svgSprite, type Spriter } from './svg-sprite.ts'
 
 const SVG = fileURLToPath(new URL('../www/assets/svg/', import.meta.url))
@@ -102,6 +103,25 @@ describe('svgSprite', () => {
       expect.stringMatching(/^[a-z]+logo-srgb$/),
       expect.stringMatching(/^[a-z]+logo-p3$/),
     ])
+  })
+})
+
+describe("svgSprite's preview half", () => {
+  it('should place the sprites the last build made', async () => {
+    const plugin = await prepared(
+      svgSprite({ sprite: join(SVG, 'common'), photoSprite: join(SVG, 'photos') })
+    )
+    const half = previewed(plugin.preview?.data?.() ?? null)
+
+    for (const name of ['sprite', 'photoSprite']) {
+      expect(produced({ name: 'half', ...half }, name)).toBe(produced(plugin, name))
+    }
+  })
+
+  it('should have nothing to give before a build', () => {
+    expect(() => svgSprite({ sprite: SVG }).preview?.data?.()).toThrow(
+      'the shell runs the assets hook before it asks'
+    )
   })
 })
 
