@@ -46,6 +46,14 @@
         &[placement='right'] figcaption {
           padding-right: 1rem;
         }
+
+        &[placement='center'] img,
+        &[placement='center'] figcaption {
+          clear: both;
+          width: 66%;
+          margin-left: auto;
+          margin-right: auto;
+        }
       }
 
       & figcaption {

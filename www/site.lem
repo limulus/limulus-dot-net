@@ -1,4 +1,4 @@
-<lem-enum Placement = hero | left | right />
+<lem-enum Placement = hero | left | right | center />
 
 <lem-type SiteInfo>
   name: string

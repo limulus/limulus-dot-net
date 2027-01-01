@@ -117,7 +117,8 @@ every one is an article: it gets its own page, a card on `/feed/`, and an entry 
 a component:
 
 - `<lem.articlePhoto(site.photos["alias"], .right)>`: a photo from the [photos database],
-  floated `.left` or `.right`, or full width with `.hero`
+  floated `.left` or `.right`, centered on its own with `.center`, or full width with
+  `.hero`
 - `<lem.demoWithFallback("element-name")>`: a Penumbra demo's custom element, with a
   message for readers without JavaScript
 - `<lem.articleVod({ id: "video-name/ULID", alt: "Poster description" })>`: a video from
@@ -201,8 +202,8 @@ publishing an article with a photo, prepare the photo by following these steps:
 
 5. Name each photo by its alias, the key of its record in the photos database (the
    script prints each photo's id and alias). On a line of its own in a post's body,
-   `<lem.articlePhoto(site.photos["alias"], .right)>` places it (`.left`, `.right` or
-   `.hero`); `hero:` and `image:` in front matter take the alias.
+   `<lem.articlePhoto(site.photos["alias"], .right)>` places it (`.left`, `.right`,
+   `.center` or `.hero`); `hero:` and `image:` in front matter take the alias.
 
 [photos database]: www/_data/photos.json
 
