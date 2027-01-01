@@ -3083,5 +3083,223 @@
     ],
     "focalLengthMm": 6.764999865652793,
     "fNumberValue": 1.7799999713880652
+  },
+  "mystery-on-the-mountain-polished-graphics": {
+    "id": "w-zLz_jG",
+    "alias": "mystery-on-the-mountain-polished-graphics",
+    "baseUrl": "https://pho.limulus.net/w-zLz_jG",
+    "original": "polished-look-same-scenes.png",
+    "width": 3840,
+    "height": 3240,
+    "title": "Mystery on the Mountain: Polished Graphics",
+    "description": "Six sample scenes renders. The geometry of the scenes and characters are detailed and rich. Textures are high quality and diverse. The lighting has depth. Backgrounds behind characters have a bokeh effect.",
+    "date": "2026-12-31T22:06:16-07:00",
+    "tags": [
+      "license:cc-by",
+      "limulus.net"
+    ],
+    "blurhash": "L5DbZzC9?YRj~XGKEMR45?E2%2?G",
+    "location": null,
+    "renditions": [
+      {
+        "name": "xl",
+        "format": "avif",
+        "url": "https://pho.limulus.net/w-zLz_jG/xl.qEYTM23C.avif",
+        "file": "xl.qEYTM23C.avif",
+        "width": 3840,
+        "height": 3240,
+        "size": 717413
+      },
+      {
+        "name": "xl",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/w-zLz_jG/xl.f4FBLhEo.jpeg",
+        "file": "xl.f4FBLhEo.jpeg",
+        "width": 3840,
+        "height": 3240,
+        "size": 1974042
+      },
+      {
+        "name": "lg",
+        "format": "avif",
+        "url": "https://pho.limulus.net/w-zLz_jG/lg.nH4piBNI.avif",
+        "file": "lg.nH4piBNI.avif",
+        "width": 3000,
+        "height": 2531,
+        "size": 471774
+      },
+      {
+        "name": "lg",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/w-zLz_jG/lg.skoUFAjG.jpeg",
+        "file": "lg.skoUFAjG.jpeg",
+        "width": 3000,
+        "height": 2531,
+        "size": 1272224
+      },
+      {
+        "name": "md",
+        "format": "avif",
+        "url": "https://pho.limulus.net/w-zLz_jG/md.sD1RgrNr.avif",
+        "file": "md.sD1RgrNr.avif",
+        "width": 1500,
+        "height": 1266,
+        "size": 162012
+      },
+      {
+        "name": "md",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/w-zLz_jG/md.Fe-B3VuE.jpeg",
+        "file": "md.Fe-B3VuE.jpeg",
+        "width": 1500,
+        "height": 1266,
+        "size": 400205
+      },
+      {
+        "name": "sm",
+        "format": "avif",
+        "url": "https://pho.limulus.net/w-zLz_jG/sm.TcbCZScU.avif",
+        "file": "sm.TcbCZScU.avif",
+        "width": 750,
+        "height": 633,
+        "size": 56554
+      },
+      {
+        "name": "sm",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/w-zLz_jG/sm.SUrqZL-k.jpeg",
+        "file": "sm.SUrqZL-k.jpeg",
+        "width": 750,
+        "height": 633,
+        "size": 127053
+      },
+      {
+        "name": "xs",
+        "format": "avif",
+        "url": "https://pho.limulus.net/w-zLz_jG/xs.C_F_aez0.avif",
+        "file": "xs.C_F_aez0.avif",
+        "width": 325,
+        "height": 274,
+        "size": 17229
+      },
+      {
+        "name": "xs",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/w-zLz_jG/xs.aTzz-6z4.jpeg",
+        "file": "xs.aTzz-6z4.jpeg",
+        "width": 325,
+        "height": 274,
+        "size": 32821
+      }
+    ]
+  },
+  "mystery-on-the-mountain-initial-graphics": {
+    "id": "ZYDf6MaX",
+    "alias": "mystery-on-the-mountain-initial-graphics",
+    "baseUrl": "https://pho.limulus.net/ZYDf6MaX",
+    "original": "practice-case-sets.png",
+    "width": 3840,
+    "height": 3240,
+    "title": "Mystery on the Mountain: Initial Graphics",
+    "description": "Six sample scene renders. The geometry of the scenes and characters are very simple and the lighting is flat. Textures are very simple and largely solid colors.",
+    "date": "2026-12-31T21:54:37-07:00",
+    "tags": [
+      "license:cc-by",
+      "limulus.net"
+    ],
+    "blurhash": "LJHB9^_NIpVt?GK5NH$*0KnRoeIo",
+    "location": null,
+    "renditions": [
+      {
+        "name": "xl",
+        "format": "avif",
+        "url": "https://pho.limulus.net/ZYDf6MaX/xl.vV5aGGWM.avif",
+        "file": "xl.vV5aGGWM.avif",
+        "width": 3840,
+        "height": 3240,
+        "size": 220333
+      },
+      {
+        "name": "xl",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/ZYDf6MaX/xl.37rJUXz0.jpeg",
+        "file": "xl.37rJUXz0.jpeg",
+        "width": 3840,
+        "height": 3240,
+        "size": 752797
+      },
+      {
+        "name": "lg",
+        "format": "avif",
+        "url": "https://pho.limulus.net/ZYDf6MaX/lg.q1nnAbqL.avif",
+        "file": "lg.q1nnAbqL.avif",
+        "width": 3000,
+        "height": 2531,
+        "size": 167939
+      },
+      {
+        "name": "lg",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/ZYDf6MaX/lg.yYQH7j0x.jpeg",
+        "file": "lg.yYQH7j0x.jpeg",
+        "width": 3000,
+        "height": 2531,
+        "size": 552970
+      },
+      {
+        "name": "md",
+        "format": "avif",
+        "url": "https://pho.limulus.net/ZYDf6MaX/md.tuxA_CoR.avif",
+        "file": "md.tuxA_CoR.avif",
+        "width": 1500,
+        "height": 1266,
+        "size": 75247
+      },
+      {
+        "name": "md",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/ZYDf6MaX/md.sTYms-c6.jpeg",
+        "file": "md.sTYms-c6.jpeg",
+        "width": 1500,
+        "height": 1266,
+        "size": 216298
+      },
+      {
+        "name": "sm",
+        "format": "avif",
+        "url": "https://pho.limulus.net/ZYDf6MaX/sm.5bACSYXP.avif",
+        "file": "sm.5bACSYXP.avif",
+        "width": 750,
+        "height": 633,
+        "size": 32025
+      },
+      {
+        "name": "sm",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/ZYDf6MaX/sm.Vxa8lfB6.jpeg",
+        "file": "sm.Vxa8lfB6.jpeg",
+        "width": 750,
+        "height": 633,
+        "size": 79708
+      },
+      {
+        "name": "xs",
+        "format": "avif",
+        "url": "https://pho.limulus.net/ZYDf6MaX/xs.FNJiyftq.avif",
+        "file": "xs.FNJiyftq.avif",
+        "width": 325,
+        "height": 274,
+        "size": 11854
+      },
+      {
+        "name": "xs",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/ZYDf6MaX/xs.FRqu5hYU.jpeg",
+        "file": "xs.FRqu5hYU.jpeg",
+        "width": 325,
+        "height": 274,
+        "size": 23533
+      }
+    ]
   }
 }
