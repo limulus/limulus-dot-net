@@ -41,6 +41,7 @@
       & ul {
         margin: 2em 0.5em;
         margin-bottom: 4em;
+        padding-left: 40px;
         list-style: none;
       }
 

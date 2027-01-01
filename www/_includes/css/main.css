@@ -202,6 +202,20 @@ article blockquote {
   background-color: var(--card-background-color);
 }
 
+ul,
+ol {
+  padding-left: 1.1em;
+}
+ul {
+  list-style-type: '•\00a0\00a0';
+}
+li {
+  margin-top: 0.4em;
+}
+li::marker {
+  color: color-mix(in srgb, var(--color) 70%, transparent);
+}
+
 figure {
   margin: 0;
 }
