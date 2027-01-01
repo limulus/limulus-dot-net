@@ -1,7 +1,8 @@
 <lem-fn articlePhoto(photo: Photo, placement: Placement)>
   <lem-let linked = photo.tags.contains("limulus.net/photos") />
   <lem-let picture = phoPicture(photo, ["lg", "md"], photo.description, null) />
-  <article-photo class="articlePhoto" placement="<lem.placement>">
+  <article-photo class="articlePhoto" placement="<lem.placement>"
+    style="--ratio: <lem.photo.width> / <lem.photo.height>">
     <figure>
       <a<lem-if linked> href="/photos/<lem.photo.alias>/"</lem-if>><lem.picture></a>
       <figcaption>
@@ -27,9 +28,8 @@
           display: block;
           float: right;
           clear: both;
-          width: calc(55% + var(--body-padding) / 2);
+          width: 55%;
           margin-left: 1.5rem;
-          margin-right: calc(var(--body-padding) / -2);
         }
 
         &[placement='left'] img,
@@ -37,22 +37,28 @@
           display: block;
           float: left;
           clear: both;
-          width: calc(55% + var(--body-padding) / 2);
-          margin-left: calc(var(--body-padding) / -2);
+          width: 55%;
+          margin-left: 0;
           margin-right: 1.5rem;
         }
 
-        &[placement='left'] figcaption,
-        &[placement='right'] figcaption {
-          padding-right: 1rem;
+        &[placement='center'] figure {
+          clear: both;
+          width: calc((100vh - 4rem) * var(--ratio));
+          max-width: 100%;
+          margin: 0 auto;
         }
 
-        &[placement='center'] img,
-        &[placement='center'] figcaption {
-          clear: both;
-          width: 66%;
-          margin-left: auto;
-          margin-right: auto;
+        &[placement='center'] img {
+          width: 100%;
+          margin-left: 0;
+        }
+      }
+
+      @media (min-width: 1240px) {
+        &[placement='hero'] img {
+          width: 60rem;
+          margin-left: calc((100% - 60rem) / 2);
         }
       }
 
