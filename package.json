@@ -73,7 +73,7 @@
   },
   "devDependencies": {
     "@aws-sdk/client-cloudfront": "^3.1196.0",
-    "@limulus/lemmon-shell": "^1.0.0",
+    "@limulus/lemmon-shell": "^1.1.0",
     "@types/aws-cloudfront-function": "^1.0.5",
     "@types/node": "^24.19.5",
     "@types/raf": "^3.4.3",
