@@ -3301,5 +3301,114 @@
         "size": 23533
       }
     ]
+  },
+  "mystery-on-the-mountain-the-family-debate": {
+    "id": "KUnIRFRP",
+    "alias": "mystery-on-the-mountain-the-family-debate",
+    "baseUrl": "https://pho.limulus.net/KUnIRFRP",
+    "original": "1.png",
+    "width": 3840,
+    "height": 2160,
+    "title": "Mystery on the Mountain: The Family Debate",
+    "description": "A 3D rendering of a 5 adult family members sitting around their Christmas-decorated Southwestern-US style family room. All of them are holding phones or tablets while looking at each other while debating who-dunnit.",
+    "date": "2027-01-01T20:41:33-07:00",
+    "tags": [
+      "license:cc-by",
+      "limulus.net"
+    ],
+    "blurhash": "L6FEil59Ezx[},ENXANGDiIn$*RP",
+    "location": null,
+    "renditions": [
+      {
+        "name": "xl",
+        "format": "avif",
+        "url": "https://pho.limulus.net/KUnIRFRP/xl.3XGDGCu7.avif",
+        "file": "xl.3XGDGCu7.avif",
+        "width": 3840,
+        "height": 2160,
+        "size": 557545
+      },
+      {
+        "name": "xl",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/KUnIRFRP/xl.KSrzKF_W.jpeg",
+        "file": "xl.KSrzKF_W.jpeg",
+        "width": 3840,
+        "height": 2160,
+        "size": 1526059
+      },
+      {
+        "name": "lg",
+        "format": "avif",
+        "url": "https://pho.limulus.net/KUnIRFRP/lg.4m45Iii-.avif",
+        "file": "lg.4m45Iii-.avif",
+        "width": 3000,
+        "height": 1688,
+        "size": 349790
+      },
+      {
+        "name": "lg",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/KUnIRFRP/lg.D5QnG4lN.jpeg",
+        "file": "lg.D5QnG4lN.jpeg",
+        "width": 3000,
+        "height": 1688,
+        "size": 950870
+      },
+      {
+        "name": "md",
+        "format": "avif",
+        "url": "https://pho.limulus.net/KUnIRFRP/md.VAIR6xpS.avif",
+        "file": "md.VAIR6xpS.avif",
+        "width": 1500,
+        "height": 844,
+        "size": 108456
+      },
+      {
+        "name": "md",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/KUnIRFRP/md.UAdEKYaL.jpeg",
+        "file": "md.UAdEKYaL.jpeg",
+        "width": 1500,
+        "height": 844,
+        "size": 277367
+      },
+      {
+        "name": "sm",
+        "format": "avif",
+        "url": "https://pho.limulus.net/KUnIRFRP/sm.QjjEZNRU.avif",
+        "file": "sm.QjjEZNRU.avif",
+        "width": 750,
+        "height": 422,
+        "size": 36720
+      },
+      {
+        "name": "sm",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/KUnIRFRP/sm.ybTqvWq6.jpeg",
+        "file": "sm.ybTqvWq6.jpeg",
+        "width": 750,
+        "height": 422,
+        "size": 84820
+      },
+      {
+        "name": "xs",
+        "format": "avif",
+        "url": "https://pho.limulus.net/KUnIRFRP/xs.38A_ivnz.avif",
+        "file": "xs.38A_ivnz.avif",
+        "width": 325,
+        "height": 183,
+        "size": 11473
+      },
+      {
+        "name": "xs",
+        "format": "jpeg",
+        "url": "https://pho.limulus.net/KUnIRFRP/xs.hRRAoeVf.jpeg",
+        "file": "xs.hRRAoeVf.jpeg",
+        "width": 325,
+        "height": 183,
+        "size": 22315
+      }
+    ]
   }
 }
